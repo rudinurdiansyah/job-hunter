@@ -1,26 +1,42 @@
 import hashlib
 import os
+import re
 import time
 import requests
 from jobspy import scrape_jobs
 
-# (job title, location, country for Indeed/Glassdoor)
+# (job title, location, country, abroad?)
 SEARCHES = [
-    ("HR Generalist", "Jakarta", "Indonesia"),
-    ("HR Supervisor", "Jakarta", "Indonesia"),
-    ("HR Operations", "Jakarta", "Indonesia"),
-    ("Payroll Specialist", "Jakarta", "Indonesia"),
-    ("HRIS", "Jakarta", "Indonesia"),
-    ("Human Resources", "Bali", "Indonesia"),
-    ("HR Supervisor", "Bali", "Indonesia"),
-    ("HR Manager", "Singapore", "Singapore"),
-    ("HRIS", "Singapore", "Singapore"),
-    ("HR Manager", "Dubai", "United Arab Emirates"),
-    ("HR Generalist", "Kuala Lumpur", "Malaysia"),
-    ("Human Resources", "Auckland", "New Zealand"), 
+    # Indonesia: all cities
+    ("HR Generalist", "Indonesia", "Indonesia", False),
+    ("HR Supervisor", "Indonesia", "Indonesia", False),
+    ("HR Operations", "Indonesia", "Indonesia", False),
+    ("HR Manager", "Indonesia", "Indonesia", False),
+    ("Payroll Specialist", "Indonesia", "Indonesia", False),
+    ("HRIS", "Indonesia", "Indonesia", False),
+    ("Human Resources", "Indonesia", "Indonesia", False),
+    ("Human Resources", "Bali", "Indonesia", False),
+    ("HR Supervisor", "Bali", "Indonesia", False),
+    # Abroad: only kept if the job mentions visa / relocation support
+    ("HR Manager visa sponsorship", "Singapore", "Singapore", True),
+    ("HRIS visa sponsorship", "Singapore", "Singapore", True),
+    ("HR Manager visa sponsorship", "Dubai", "United Arab Emirates", True),
+    ("HR Manager visa sponsorship", "Australia", "Australia", True),
+    ("HR Manager visa sponsorship", "Netherlands", "Netherlands", True),
 ]
 
 SITES = ["linkedin", "indeed", "seek", "glassdoor"]
+
+VISA_RE = re.compile(
+    r"visa sponsor|sponsorship|sponsor (a )?(work )?visa|relocation (package|assistance|support)"
+    r"|work permit|visa support|we sponsor",
+    re.I,
+)
+NO_VISA_RE = re.compile(
+    r"no (visa )?sponsorship|not (able|eligible) to sponsor|unable to sponsor|without sponsorship"
+    r"|not (offer|provide) (visa )?sponsorship|cannot sponsor|will not sponsor",
+    re.I,
+)
 
 
 def clean_url(u):
@@ -36,15 +52,16 @@ def run():
     seen_urls = set()
     seen_keys = set()
 
-    for term, location, country in SEARCHES:
+    for term, location, country, abroad in SEARCHES:
         try:
             df = scrape_jobs(
                 site_name=SITES,
                 search_term=term,
                 location=location,
                 results_wanted=20,
-                hours_old=6,
+                hours_old=48 if abroad else 6,
                 country_indeed=country,
+                linkedin_fetch_description=abroad,
             )
         except Exception as e:
             print(f"Search failed ({term} / {location}): {e}")
@@ -59,6 +76,12 @@ def run():
             title = str(row.get("title", "")).strip()
             company = str(row.get("company", "")).strip()
             loc = str(row.get("location", location)).strip()
+            desc = str(row.get("description", ""))
+
+            if abroad:
+                if not VISA_RE.search(desc) or NO_VISA_RE.search(desc):
+                    continue
+
             key = norm(company) + "|" + norm(title) + "|" + norm(loc)
             if not url or not title or url in seen_urls or key in seen_keys:
                 continue
@@ -72,12 +95,14 @@ def run():
             uid = hashlib.md5(url.encode("utf-8")).hexdigest()[:12]
             all_jobs.append({
                 "id": f"spy-{uid}",
-                "source": f"JobSpy / {site}",
+                "source": f"JobSpy / {site}" + (" (Abroad-Visa)" if abroad else ""),
                 "title": title,
                 "company": company,
                 "details": loc,
-                "description": str(row.get("description", ""))[:1500],
+                "description": desc[:1500],
                 "url": url,
+                "abroad": abroad,
+                "visa": abroad,
             })
 
         time.sleep(3)
