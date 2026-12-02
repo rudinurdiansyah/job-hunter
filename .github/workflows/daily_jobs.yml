@@ -1,12 +1,16 @@
-name: Daily HR Job Scrape (Indonesia)
+name: Hourly HR Job Scrape (Indonesia)
 
 on:
   schedule:
-    - cron: '30 23 * * *'   # 23:30 UTC = 07:30 WITA / 06:30 WIB
+    - cron: '15 * * * *'    # every hour at minute 15
   workflow_dispatch:        # Lets you click "Run workflow" manually to test
 
 jobs:
   scrape:
+      timeout-minutes: 25
+    concurrency:
+      group: job-scrape
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
