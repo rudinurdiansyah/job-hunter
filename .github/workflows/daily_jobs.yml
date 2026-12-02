@@ -1,17 +1,17 @@
-name: Hourly HR Job Scrape (Indonesia)
+name: Hourly HR Job Scrape
 
 on:
   schedule:
-    - cron: '15 * * * *'    # every hour at minute 15
-  workflow_dispatch:        # Lets you click "Run workflow" manually to test
+    - cron: '15 * /3* * *'
+  workflow_dispatch:
 
 jobs:
   scrape:
-      timeout-minutes: 25
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     concurrency:
       group: job-scrape
       cancel-in-progress: false
-    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
