@@ -1,21 +1,21 @@
-name: JobSpy Continuous Watcher
+name: Daily HR Job Scrape (Indonesia)
 
 on:
   schedule:
-    - cron: "*/20 * * * *"
-  workflow_dispatch:
+    - cron: '30 23 * * *'   # 23:30 UTC = 07:30 WITA / 06:30 WIB
+  workflow_dispatch:        # Lets you click "Run workflow" manually to test
 
 jobs:
   scrape:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.12'
       - name: Install dependencies
-        run: pip install python-jobspy requests pandas
-      - name: Run scrape.py
+        run: pip install -U python-jobspy requests
+      - name: Scrape & push to Google Sheet
         env:
           APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
           WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
