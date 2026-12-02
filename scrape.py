@@ -17,7 +17,7 @@ SEARCHES = [
     ("HRIS", "Singapore", "Singapore"),
     ("HR Manager", "Dubai", "United Arab Emirates"),
     ("HR Generalist", "Kuala Lumpur", "Malaysia"),
-    ("Human Resources", "Auckland", "New Zealand), 
+    ("Human Resources", "Auckland", "New Zealand"), 
 ]
 
 SITES = ["linkedin", "indeed", "seek", "glassdoor"]
