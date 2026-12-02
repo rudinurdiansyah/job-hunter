@@ -16,10 +16,18 @@ SEARCHES = [
 
 SITES = ["linkedin", "indeed", "seek", "glassdoor"]
 
+def clean_url(u):
+    return u.split("?")[0].rstrip("/")
+
+
+def norm(s):
+    return "".join(ch for ch in str(s).lower() if ch.isalnum())
+
 
 def run():
     all_jobs = []
     seen_urls = set()
+    seen_keys = set()
 
         for term, location, country in SEARCHES:
         try:
@@ -40,11 +48,15 @@ def run():
 
         df = df.fillna("")
         for _, row in df.iterrows():
-            url = str(row.get("job_url", "")).strip()
+            url = clean_url(str(row.get("job_url", "")).strip())
             title = str(row.get("title", "")).strip()
-            if not url or not title or url in seen_urls:
+            company = str(row.get("company", "")).strip()
+            loc = str(row.get("location", location)).strip()
+            key = norm(company) + "|" + norm(title) + "|" + norm(loc)
+            if not url or not title or url in seen_urls or key in seen_keys:
                 continue
             seen_urls.add(url)
+            seen_keys.add(key)
 
             site = str(row.get("site", "jobspy")).capitalize()
             if site.lower() == "seek":
