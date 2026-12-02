@@ -21,15 +21,15 @@ def run():
     all_jobs = []
     seen_urls = set()
 
-    for term, location in SEARCHES:
+        for term, location, country in SEARCHES:
         try:
             df = scrape_jobs(
                 site_name=SITES,
                 search_term=term,
                 location=location,
                 results_wanted=20,
-                hours_old=72,
-                country_indeed="Indonesia",
+                hours_old=4,
+                country_indeed=country,
             )
         except Exception as e:
             print(f"Search failed ({term} / {location}): {e}")
