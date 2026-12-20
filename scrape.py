@@ -27,6 +27,11 @@ SEARCHES = [
     ("Human Resources", "Bali", "Indonesia", False),
     ("HR Supervisor", "Bali", "Indonesia", False),
     ("HR Manager", "Bali", "Indonesia", False),
+    ("Management Trainee", "Indonesia", "Indonesia", False),
+    ("Management Trainee HR", "Indonesia", "Indonesia", False),
+    ("Officer Development Program", "Indonesia", "Indonesia", False),
+    ("Management Associate", "Indonesia", "Indonesia", False),
+    ("Leadership Development Program", "Indonesia", "Indonesia", False),
     # Abroad: only kept if the job mentions visa / relocation support
     ("HR Manager visa sponsorship", "Singapore", "Singapore", True),
     ("HRIS visa sponsorship", "Singapore", "Singapore", True),
