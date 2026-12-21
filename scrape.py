@@ -42,7 +42,7 @@ SEARCHES = [
 
 # Seek (JobStreet) only filters by whole days, so it gets a wider window.
 SITE_GROUPS = [
-    (["linkedin", "indeed", "glassdoor"], 4),
+    (["linkedin", "indeed"], 4),
     (["seek"], 48),
 ]
 
@@ -138,7 +138,7 @@ def run():
                     "visa": abroad,
                 })
 
-        time.sleep(2)
+        time.sleep(4)
 
     print("Raw jobs per site:", raw_count)
     print("Kept (unique) per site:", kept_count)
