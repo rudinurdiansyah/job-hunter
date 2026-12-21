@@ -23,4 +23,5 @@ jobs:
         env:
           APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
           WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          PROXIES: ${{ secrets.PROXIES }}
         run: python scrape.py
