@@ -2,7 +2,7 @@ name: Hourly HR Job Scrape
 
 on:
   schedule:
-        - cron: '47 0,3,6,9,12,15,18,21 * * *'
+        - cron: '17 * * * *'
   workflow_dispatch:
 
 jobs:
