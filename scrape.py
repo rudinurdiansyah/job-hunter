@@ -46,6 +46,8 @@ SITE_GROUPS = [
     (["seek"], 48),
 ]
 
+PROXIES = [p.strip() for p in os.environ.get("PROXIES", "").split(",") if p.strip()] or None
+
 VISA_RE = re.compile(
     r"visa sponsor|sponsorship|sponsor (a )?(work )?visa|relocation (package|assistance|support)"
     r"|work permit|visa support|we sponsor",
@@ -77,6 +79,7 @@ def fetch(term, location, country, abroad):
                 hours_old=48 if abroad else hours,
                 country_indeed=country,
                 linkedin_fetch_description=abroad,
+                proxies=PROXIES,
             )
         except Exception as e:
             print(f"Search failed ({term} / {location} / {sites}): {e}")
